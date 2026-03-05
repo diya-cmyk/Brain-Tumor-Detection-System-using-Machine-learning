@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Medical Report - {{ patient.patient_id or patient.id }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f6f8fb; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    .report-card { background: white; border-radius: 10px; padding: 28px; box-shadow: 0 6px 24px rgba(15,15,15,0.08); }
+    .header { display:flex; align-items:center; gap:18px; margin-bottom:18px; }
+    .logo { width:84px; height:84px; border-radius:8px; background:linear-gradient(90deg,#667eea,#764ba2); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px;}
+    .meta { margin-left:auto; text-align:right; color:#6b7280; font-size:0.95rem; }
+    .section { margin-top:20px; }
+    .section h5 { font-weight:700; margin-bottom:8px; }
+    table.info td { padding:6px 8px; vertical-align:top; }
+    .sig { max-height:80px; }
+    .footer { margin-top:26px; color:#6b7280; font-size:0.9rem; text-align:center; }
+    .badge-type { padding:6px 12px; border-radius:8px; color:white; font-weight:700; }
+    .type-Glioma { background:#dc2626; }
+    .type-Meningioma { background:#f59e0b; }
+    .type-Pituitary { background:#0ea5a4; }
+    .type-No { background:#16a34a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="report-card">
+
+      <div class="header">
+        <div class="logo">HOSP</div>
+        <div>
+          <h3 style="margin:0">Comprehensive Medical Report</h3>
+          <div style="color:#6b7280">Brain Tumor Diagnostic Report</div>
+        </div>
+
+        <div class="meta">
+          <div>Report ID: <strong>{{ report_id }}</strong></div>
+          <div>Date: <strong>{{ created_at }}</strong></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-8">
+          <table class="info w-100">
+            <tr>
+              <td><strong>Patient Name</strong></td>
+              <td>{{ patient.full_name or patient.name or '—' }}</td>
+            </tr>
+            <tr>
+              <td><strong>Patient ID</strong></td>
+              <td>{{ patient.patient_id or patient.id or '—' }}</td>
+            </tr>
+            <tr>
+              <td><strong>Age / Gender</strong></td>
+              <td>{{ patient.age or '—' }} &nbsp;/&nbsp; {{ patient.gender or '—' }}</td>
+            </tr>
+            <tr>
+              <td><strong>Contact</strong></td>
+              <td>{{ patient.contact or patient.phone or '—' }}</td>
+            </tr>
+            <tr>
+              <td><strong>Referring Doctor</strong></td>
+              <td>{{ patient.referring_doctor or '—' }}</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="col-md-4 text-end">
+          {% if patient.photo_path %}
+            <img src="/uploads/{{ patient.photo_path }}" alt="photo" style="width:120px;height:120px;object-fit:cover;border-radius:8px;">
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="section">
+        <h5>Diagnosis</h5>
+        <p style="font-size:1.05rem">
+          <span class="badge-type 
+            {% if patient.tumor_type == 'Glioma' %}type-Glioma
+            {% elif patient.tumor_type == 'Meningioma' %}type-Meningioma
+            {% elif patient.tumor_type == 'Pituitary Tumor' %}type-Pituitary
+            {% elif patient.tumor_type == 'No Tumor' %}type-No
+            {% endif %}">
+            {{ patient.tumor_type or diagnosis or 'Not specified' }}
+          </span>
+        </p>
+
+        <div>
+          <strong>Summary:</strong>
+          <p>{{ diagnosis_summary or patient.notes or 'Clinical summary not available.' }}</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h5>Treatment Plan</h5>
+        <ol>
+          {% for item in treatment_plan %}
+            <li>{{ item }}</li>
+          {% else %}
+            <li>No treatment plan available.</li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="section">
+        <h5>Prognosis</h5>
+        <p>{{ prognosis or 'Prognosis information not provided.' }}</p>
+      </div>
+
+      <div class="section">
+        <h5>Recommendations & Follow-up</h5>
+        <ul>
+          {% for r in follow_up %}
+            <li>{{ r }}</li>
+          {% else %}
+            <li>No specific follow-up instructions.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      {% if patient.signature %}
+      <div class="section row align-items-center">
+        <div class="col-md-8">
+          <div><strong>Attending Physician</strong></div>
+          <div style="height:70px; margin-top:6px;">
+            <img src="{{ patient.signature }}" alt="signature" class="sig">
+          </div>
+          <div style="margin-top:6px">{{ physician_name or 'Doctor Name' }}</div>
+        </div>
+        <div class="col-md-4 text-end">
+          <div style="color:#6b7280">Authorized by</div>
+          <div style="font-weight:700">{{ hospital_name or 'Hospital' }}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="footer">This report is computer generated and meant for clinical use only. Consult the attending physician for interpretation.</div>
+
+    </div>
+  </div>
+</body>
+</html>

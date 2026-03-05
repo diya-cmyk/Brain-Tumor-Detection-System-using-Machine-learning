@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tumor Growth Chart</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            border: none;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold">Tumor Growth – <span id="patientName">John Doe</span></h3>
+            <a class="btn btn-secondary btn-sm" href="#" onclick="alert('Back to patient details'); return false;">Back</a>
+        </div>
+
+        <p class="text-muted mb-4">
+            This graph visualizes tumor growth across uploaded scans and prediction scores.
+        </p>
+
+        <div id="noDataAlert" class="alert alert-info" style="display: none;">
+            No growth data available for this patient.
+        </div>
+
+        <!-- Growth Chart -->
+        <div class="card shadow-sm p-3" id="chartCard">
+            <canvas id="growthChart" height="100"></canvas>
+        </div>
+
+        <!-- Control Panel to Add/Modify Data -->
+        <div class="card shadow-sm p-4 mt-4">
+            <h5 class="mb-3">Manage Scan Data</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Patient Name</label>
+                    <input type="text" class="form-control" id="nameInput" value="John Doe">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Scan Number</label>
+                    <input type="number" class="form-control" id="scanInput" value="0" min="0">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tumor Score</label>
+                    <input type="number" class="form-control" id="scoreInput" value="0" min="0" max="100" step="0.1">
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-primary" onclick="addScan()">Add Scan</button>
+                <button class="btn btn-warning" onclick="generateSampleData()">Load Sample Data</button>
+                <button class="btn btn-danger" onclick="clearData()">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ChartJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    
+    <script>
+        // Initialize data structure
+        let timeline = [];
+        let chart = null;
+
+        // Update patient name
+        function updatePatientName() {
+            const name = document.getElementById('nameInput').value || 'Patient';
+            document.getElementById('patientName').textContent = name;
+        }
+
+        // Add a new scan
+        function addScan() {
+            const scanNum = parseInt(document.getElementById('scanInput').value);
+            const score = parseFloat(document.getElementById('scoreInput').value);
+
+            // Check if scan already exists
+            const existingIndex = timeline.findIndex(item => item.time === scanNum);
+            
+            if (existingIndex >= 0) {
+                // Update existing scan
+                timeline[existingIndex].score = score;
+            } else {
+                // Add new scan
+                timeline.push({ time: scanNum, score: score });
+            }
+
+            // Sort by scan number
+            timeline.sort((a, b) => a.time - b.time);
+
+            updatePatientName();
+            updateChart();
+
+            // Increment scan number for next entry
+            document.getElementById('scanInput').value = scanNum + 1;
+        }
+
+        // Generate sample data
+        function generateSampleData() {
+            timeline = [
+                { time: 0, score: 12.5 },
+                { time: 1, score: 18.3 },
+                { time: 2, score: 25.7 },
+                { time: 3, score: 31.2 },
+                { time: 4, score: 42.8 },
+                { time: 5, score: 51.3 },
+                { time: 6, score: 58.9 }
+            ];
+            updateChart();
+        }
+
+        // Clear all data
+        function clearData() {
+            if (confirm('Are you sure you want to clear all scan data?')) {
+                timeline = [];
+                updateChart();
+            }
+        }
+
+        // Update the chart
+        function updateChart() {
+            const noDataAlert = document.getElementById('noDataAlert');
+            const chartCard = document.getElementById('chartCard');
+
+            if (timeline.length === 0) {
+                noDataAlert.style.display = 'block';
+                chartCard.style.display = 'none';
+                return;
+            }
+
+            noDataAlert.style.display = 'none';
+            chartCard.style.display = 'block';
+
+            // Prepare data
+            const labels = timeline.map(item => "Scan " + item.time);
+            const values = timeline.map(item => item.score || 0);
+
+            // Create or update chart
+            const ctx = document.getElementById("growthChart").getContext("2d");
+
+            if (chart) {
+                chart.destroy();
+            }
+
+            chart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Tumor Severity Score",
+                        data: values,
+                        borderColor: 'rgb(220, 53, 69)',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: 'rgb(220, 53, 69)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                label: function(context) {
+                                    return "Score: " + context.raw.toFixed(1);
+                                }
+                            }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: "Tumor Score",
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(1);
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Scan Index",
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize with sample data
+        window.addEventListener('DOMContentLoaded', function() {
+            generateSampleData();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+    "patient_id": "P1763643211",
+    "id": "P1763643211",
+    "name": "chethan",
+    "age": "23",
+    "gender": "Male",
+    "notes": "bjbijnj",
+    "created_at": "2025-11-20T18:23:31.964141",
+    "date": "2025-11-20 18:23:31",
+    "images": [
+        "P1763643211_20251120182331965139_pred4.jpg"
+    ],
+    "predictions": []
+}

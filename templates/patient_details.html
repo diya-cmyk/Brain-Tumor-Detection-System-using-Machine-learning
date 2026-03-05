@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - Brain Tumor Detection</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .details-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 40px auto;
+            max-width: 1200px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .patient-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .patient-photo-large {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: #212529;
+        }
+
+        .signature-box {
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            background: white;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .signature-box img {
+            max-width: 100%;
+            max-height: 150px;
+        }
+
+        .action-buttons {
+            margin-top: 30px;
+        }
+
+        .btn-action {
+            margin: 5px;
+            padding: 12px 30px;
+        }
+
+        .id-proof-img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .id-proof-img:hover {
+            transform: scale(1.02);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .navbar, .action-buttons {
+                display: none;
+            }
+            .details-container {
+                box-shadow: none;
+                margin: 0;
+            }
+        }
+
+        .edit-controls {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain"></i> Brain Tumor Detection
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Patient Entry</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#">Patient Repository</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="details-container">
+
+            <!-- Edit Controls -->
+            <div class="edit-controls">
+                <h6 class="mb-3"><i class="fas fa-edit"></i> Edit Patient Information</h6>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control form-control-sm" id="editName" placeholder="Full Name">
+                    </div>
+                    <div class="col-md-2">
+                        <input type="number" class="form-control form-control-sm" id="editAge" placeholder="Age">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select form-select-sm" id="editTumor">
+                            <option value="">Select Tumor Type</option>
+                            <option value="No Tumor">No Tumor</option>
+                            <option value="Glioma">Glioma</option>
+                            <option value="Meningioma">Meningioma</option>
+                            <option value="Pituitary">Pituitary</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-sm btn-primary w-100" onclick="updatePatient()">
+                            <i class="fas fa-save"></i> Update
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= HEADER ================= -->
+            <div class="patient-header">
+                <div class="row align-items-center">
+                    <!-- Patient Photo -->
+                    <div class="col-auto">
+                        <div class="patient-photo-large" id="photoContainer">
+                            <i class="fas fa-user" style="font-size: 60px; color: var(--primary);"></i>
+                        </div>
+                    </div>
+
+                    <!-- Patient Basic Info -->
+                    <div class="col">
+                        <h2 class="mb-2" id="displayName">Dr. Sarah Anderson</h2>
+                        <p class="mb-1"><i class="fas fa-id-card"></i> Patient ID: <span id="displayId">PT-2024-001</span></p>
+                        <p class="mb-0"><i class="fas fa-calendar"></i> Registered: <span id="displayDate">November 20, 2024</span></p>
+                    </div>
+
+                    <!-- Tumor Type Badge -->
+                    <div class="col-auto">
+                        <span class="badge fs-5" id="tumorBadge">Glioma</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============== PERSONAL INFO =============== -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h5 class="mb-3"><i class="fas fa-user"></i> Personal Information</h5>
+
+                        <div class="mb-3">
+                            <div class="info-label">Full Name</div>
+                            <div class="info-value" id="infoName">Dr. Sarah Anderson</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <div class="info-label">Age</div>
+                                <div class="info-value" id="infoAge">45</div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="info-label">Gender</div>
+                                <div class="info-value" id="infoGender">Female</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Blood Group</div>
+                            <div class="info-value" id="infoBlood">O+</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Contact Number</div>
+                            <div class="info-value" id="infoContact">+91 98765 43210</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Email</div>
+                            <div class="info-value" id="infoEmail">sarah.anderson@email.com</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Address</div>
+                            <div class="info-value" id="infoAddress">123 Medical Center, Bangalore, Karnataka, India</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ MEDICAL INFORMATION ============ -->
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h5 class="mb-3"><i class="fas fa-heartbeat"></i> Medical Information</h5>
+
+                        <div class="mb-3">
+                            <div class="info-label">Tumor Type</div>
+                            <div class="info-value" id="infoTumor">Glioma</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Symptoms</div>
+                            <div class="info-value" id="infoSymptoms">Persistent headaches, occasional dizziness, vision changes</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Medical History</div>
+                            <div class="info-value" id="infoHistory">No prior major surgeries. Family history of neurological conditions.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Referring Doctor</div>
+                            <div class="info-value" id="infoDoctor">Dr. Rajesh Kumar, Neurologist</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="info-label">Treatment Procedure</div>
+                            <div class="info-value" id="infoTreatment">Scheduled for MRI-guided surgery followed by radiation therapy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ ID PROOF ============ -->
+            <div class="info-card">
+                <h5 class="mb-3"><i class="fas fa-id-card"></i> ID Proof</h5>
+                <div class="text-center">
+                    <img src="https://via.placeholder.com/600x400/667eea/ffffff?text=ID+Proof+Document" 
+                         onclick="previewImage(this.src)"
+                         class="id-proof-img"
+                         alt="ID Proof">
+                </div>
+            </div>
+
+            <!-- ============ SIGNATURE ============ -->
+            <div class="info-card">
+                <h5 class="mb-3"><i class="fas fa-signature"></i> Digital Signature</h5>
+                <div class="signature-box">
+                    <canvas id="signatureCanvas" width="400" height="150" style="border: 1px dashed #ccc; cursor: crosshair;"></canvas>
+                </div>
+                <div class="text-center mt-2">
+                    <button class="btn btn-sm btn-secondary" onclick="clearSignature()">
+                        <i class="fas fa-eraser"></i> Clear Signature
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============ ACTIONS ============ -->
+            <div class="action-buttons text-center">
+                <button class="btn btn-primary btn-action" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Details
+                </button>
+
+                <button class="btn btn-secondary btn-action" onclick="alert('Returning to repository...')">
+                    <i class="fas fa-arrow-left"></i> Back to Repository
+                </button>
+
+                <button class="btn btn-info btn-action" onclick="exportPDF()">
+                    <i class="fas fa-download"></i> Export PDF
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Sample patient data
+        let patientData = {
+            name: "Dr. Sarah Anderson",
+            patientId: "PT-2024-001",
+            age: 45,
+            gender: "Female",
+            bloodGroup: "O+",
+            contact: "+91 98765 43210",
+            email: "sarah.anderson@email.com",
+            address: "123 Medical Center, Bangalore, Karnataka, India",
+            tumorType: "Glioma",
+            symptoms: "Persistent headaches, occasional dizziness, vision changes",
+            medicalHistory: "No prior major surgeries. Family history of neurological conditions.",
+            referringDoctor: "Dr. Rajesh Kumar, Neurologist",
+            treatment: "Scheduled for MRI-guided surgery followed by radiation therapy",
+            date: "November 20, 2024"
+        };
+
+        // Update patient information
+        function updatePatient() {
+            const newName = document.getElementById('editName').value;
+            const newAge = document.getElementById('editAge').value;
+            const newTumor = document.getElementById('editTumor').value;
+
+            if (newName) {
+                patientData.name = newName;
+                document.getElementById('displayName').textContent = newName;
+                document.getElementById('infoName').textContent = newName;
+            }
+
+            if (newAge) {
+                patientData.age = newAge;
+                document.getElementById('infoAge').textContent = newAge;
+            }
+
+            if (newTumor) {
+                patientData.tumorType = newTumor;
+                document.getElementById('infoTumor').textContent = newTumor;
+                
+                // Update badge
+                const badge = document.getElementById('tumorBadge');
+                badge.textContent = newTumor;
+                badge.className = 'badge fs-5';
+                
+                if (newTumor === 'No Tumor') badge.classList.add('bg-success');
+                else if (newTumor === 'Glioma') badge.classList.add('bg-danger');
+                else if (newTumor === 'Meningioma') badge.classList.add('bg-warning');
+                else badge.classList.add('bg-info');
+            }
+
+            // Clear inputs
+            document.getElementById('editName').value = '';
+            document.getElementById('editAge').value = '';
+            document.getElementById('editTumor').value = '';
+
+            alert('Patient information updated successfully!');
+        }
+
+        // Image preview
+        function previewImage(src) {
+            const win = window.open("", "_blank");
+            win.document.write(`
+                <html>
+                <head><title>ID Proof Preview</title></head>
+                <body style="margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh; background:#000;">
+                    <img src="${src}" style="max-width:100%; max-height:100vh;">
+                </body>
+                </html>
+            `);
+        }
+
+        // Export PDF function
+        function exportPDF() {
+            alert('PDF Export feature:\n\nIn a real application, this would generate a PDF document with all patient details using libraries like jsPDF or html2pdf.js');
+        }
+
+        // Signature pad functionality
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Touch support
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            isDrawing = true;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isDrawing) return;
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        });
+
+        canvas.addEventListener('touchend', () => {
+            isDrawing = false;
+        });
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Initialize tumor badge color
+        window.addEventListener('DOMContentLoaded', function() {
+            const badge = document.getElementById('tumorBadge');
+            badge.classList.add('bg-danger');
+        });
+    </script>
+</body>
+</html>
